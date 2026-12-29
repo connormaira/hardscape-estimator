@@ -1,0 +1,32 @@
+{
+  "message": "Looking for a 16x20 paver patio with a gas fire pit.",
+  "reading": {
+    "work_items": [
+      {
+        "category": "paver_patio",
+        "quote": "paver patio"
+      },
+      {
+        "category": "fire_feature",
+        "quote": "gas fire pit"
+      }
+    ],
+    "measurements": [
+      {
+        "field": "length_ft",
+        "value": "16",
+        "quote": "16x20"
+      },
+      {
+        "field": "width_ft",
+        "value": "20",
+        "quote": "16x20"
+      }
+    ]
+  },
+  "contractor": {
+    "ground": "grass",
+    "prior_12mo_usd": "0",
+    "site_visited": false
+  }
+}

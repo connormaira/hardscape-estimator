@@ -1,0 +1,17 @@
+{
+  "message": "How much for a paver patio behind the house?",
+  "reading": {
+    "work_items": [
+      {
+        "category": "paver_patio",
+        "quote": "paver patio"
+      }
+    ],
+    "measurements": []
+  },
+  "contractor": {
+    "ground": "grass",
+    "prior_12mo_usd": "0",
+    "site_visited": false
+  }
+}

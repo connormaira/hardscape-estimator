@@ -1,0 +1,28 @@
+{
+  "message": "We want a big paver patio, 40x40, for parties.",
+  "reading": {
+    "work_items": [
+      {
+        "category": "paver_patio",
+        "quote": "paver patio"
+      }
+    ],
+    "measurements": [
+      {
+        "field": "length_ft",
+        "value": "40",
+        "quote": "40x40"
+      },
+      {
+        "field": "width_ft",
+        "value": "40",
+        "quote": "40x40"
+      }
+    ]
+  },
+  "contractor": {
+    "ground": "grass",
+    "prior_12mo_usd": "0",
+    "site_visited": false
+  }
+}

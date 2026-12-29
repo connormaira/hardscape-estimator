@@ -1,0 +1,14 @@
+{
+  "contractor": "Sample Hardscapes (invented)",
+  "job_type": "paver_patio",
+  "licenses": [],
+  "markup_pct": "20",
+  "settings": {
+    "base_depth_in": "6",
+    "base_overhang_in": "6",
+    "sand_depth_in": "1",
+    "paver_thickness_in": "2.375",
+    "waste_pct": "10",
+    "joint_sand_sqft_per_bag": "40"
+  }
+}

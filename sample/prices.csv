@@ -1,0 +1,8 @@
+item,description,unit,unit_price,source,priced_on,valid_until
+excavation,Dig out and haul away,cu yd,55.00,Invented sample price,2026-12-29,2027-12-31
+gravel_base,Compacted gravel base,cu yd,45.00,Invented sample price,2026-12-29,2027-12-31
+bedding_sand,Bedding sand,cu yd,40.00,Invented sample price,2026-12-29,2027-12-31
+pavers,Concrete pavers,sq ft,5.00,Invented sample price,2026-12-29,2027-12-31
+edging,Edge restraint,ft,2.00,Invented sample price,2026-12-29,2027-12-31
+joint_sand,Joint sand,bag,30.00,Invented sample price,2026-12-29,2027-12-31
+labor,Installation labor,sq ft,9.00,Invented sample price,2026-12-29,2027-12-31

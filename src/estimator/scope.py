@@ -1,0 +1,76 @@
+"""What the job includes. Unsupported work stops the estimate unless the
+contractor has explicitly left it out, and then it is printed as left out.
+
+The word scan runs on the customer's message itself, so work the model
+overlooks is still caught. It has no sense of context: "no lights needed"
+stops too, and the contractor clears it.
+"""
+from __future__ import annotations
+
+import re
+
+from .facts import quote_in_message
+from .stops import Stop
+
+OTHER = "other"
+CATEGORIES = {
+    "gas": r"gas|propane|gas ?lines?",
+    "electrical": r"electric\w*|wir(?:e|es|ing)|outlets?|lights|lighting|hot tub",
+    "plumbing": r"plumb\w*|water lines?|sinks?|sewers?|irrigation|sprinklers?",
+    "retaining_wall": r"retaining|walls?",
+    "steps": r"steps?|stairs?|staircase",
+    "fire_feature": r"fire ?pits?|fire ?places?|fire ?bowls?",
+    "outdoor_kitchen": r"kitchens?|grill(?:s| island)?",
+    "walkway": r"walk ?ways?|paths?|pathways?",
+    "driveway": r"driveways?|aprons?",
+    "drainage": r"drain\w*|flood\w*|standing water|pudd\w*",
+    "demolition": r"demo\w*|remove|removal|tear(?:ing)? (?:out|up)|rip(?:ping)? (?:out|up)|"
+                  r"replac\w*|existing (?:patio|slab|concrete|deck)",
+    "grading": r"slop(?:e|es|ed|ing)|hills?|hillside|steep|uneven|grading|level(?:ed|ing)",
+    "pool": r"pools?",
+    "structure": r"pergolas?|roof\w*|covered|gazebos?|decks?|pavilions?",
+    "bathroom": r"bath\w*|showers?",
+}
+_PATTERNS = {c: re.compile(rf"\b(?:{p})\b", re.IGNORECASE)
+             for c, p in CATEGORIES.items()}
+
+
+def scan(message: str) -> dict[str, str]:
+    """Category -> the first matching word in the message."""
+    found = {}
+    for category, pattern in _PATTERNS.items():
+        m = pattern.search(message)
+        if m:
+            found[category] = m.group(0)
+    return found
+
+
+def check(message: str, work_items: list[dict], supported: str,
+          excluded: list[str], not_for: dict[str, str]) -> list[str]:
+    """Return the work left out by the contractor, or raise Stop."""
+    unknown = sorted(set(excluded) - set(CATEGORIES))
+    if unknown:
+        raise Stop("scope", f"unknown work to leave out: {unknown}")
+    for pattern, why in not_for.items():
+        m = re.search(rf"\b(?:{pattern})\b", message, re.IGNORECASE)
+        if m:
+            raise Stop("scope", f"{why} ({m.group(0)!r})")
+    found = scan(message)
+    asked_for_supported = False
+    for item in work_items:
+        category, quote = item["category"], item["quote"]
+        if not quote_in_message(quote, message):
+            raise Stop("scope", f"the quote {quote!r} is not in the message")
+        if category == supported:
+            asked_for_supported = True
+        elif category in CATEGORIES:
+            found.setdefault(category, quote)
+        else:
+            raise Stop("scope", f"work this tool doesn't know: {quote!r}")
+    if not asked_for_supported:
+        raise Stop("scope", f"the message doesn't ask for a {supported.replace('_', ' ')}")
+    left = {c: q for c, q in found.items() if c not in excluded}
+    if left:
+        what = "; ".join(f"{c.replace('_', ' ')} ({q!r})" for c, q in sorted(left.items()))
+        raise Stop("scope", f"the job may include work this tool can't price: {what}")
+    return sorted(excluded)

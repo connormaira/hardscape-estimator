@@ -1,0 +1,28 @@
+{
+  "message": "Hi, we'd love a paver patio out back, 16x20. It's just grass now.",
+  "reading": {
+    "work_items": [
+      {
+        "category": "paver_patio",
+        "quote": "paver patio"
+      }
+    ],
+    "measurements": [
+      {
+        "field": "length_ft",
+        "value": "16",
+        "quote": "16x20"
+      },
+      {
+        "field": "width_ft",
+        "value": "20",
+        "quote": "16x20"
+      }
+    ]
+  },
+  "contractor": {
+    "ground": "grass",
+    "prior_12mo_usd": "0",
+    "site_visited": false
+  }
+}

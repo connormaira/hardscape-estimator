@@ -1,0 +1,67 @@
+# hardscape-estimator
+
+Turns a homeowner's message into a line-item hardscaping estimate, or a clear reason why there isn't one. Paver patios are the first job type.
+
+A Claude model does two small jobs: it finds facts in the message and words the reply. Plain code checks its work and does all the pricing.
+
+**Status:** early build. On December 28, 2026, the message-reading step passed a live test on three messages with Claude Opus 5.6. The reply step has not been tested live.
+
+## What it refuses to do
+
+A price is shown only when every check passes, in this order:
+
+| Check | Stops when |
+|---|---|
+| Reading | The model's answer is cut off, refused or the wrong shape |
+| Scope | The message mentions work it can't price, such as gas, electrical or walls |
+| Facts | A measurement is missing, unclear, not in feet, or not in the customer's own words |
+| Settings | A contractor setting is missing or out of range |
+| Price | A price is missing, expired, undated, unsourced or in the wrong unit |
+| License | The total reaches a North Carolina limit the contractor isn't licensed for |
+
+## The reply
+
+The model writes an opening and a closing. Code writes everything between them: size, price, what's included and any questions. Wording that contains a figure, a promise or a link is rejected. After two rejections, a plain fixed wording is used.
+
+The contractor then types `approve`, `edit` or `reject`. Approving saves a text file. Nothing here can send a message.
+
+**What it doesn't catch:** odd or wrong statements in the reply's ordinary words, a measurement the customer got wrong, or conditions only a site visit shows. Until the contractor records a site visit, the result is labeled a ballpark.
+
+## Run it
+
+Needs Python 3.12.
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+PYTHONPATH=src python -m estimator sample/inquiry_good.json
+PYTHONPATH=src python -m estimator sample/inquiry_good.json --review
+```
+
+These use the sample readings, make no model calls and cost nothing. Add `--live` to use the Claude API, which costs money and needs `ant auth login` or `ANTHROPIC_API_KEY` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Set `EST_AI_OFF=1` to block every model call.
+
+Also try `inquiry_missing_size`, `inquiry_gas_line` and `inquiry_license_limit`.
+
+With Docker:
+
+```bash
+docker build -t hardscape-estimator .
+docker run --rm hardscape-estimator
+docker run --rm hardscape-estimator python -m pytest -q
+```
+
+## Tests
+
+`evals/inquiries.jsonl` holds 20 invented inquiries with known outcomes. The offline tests use readings written by hand, so they test the checks and not the model. Set `EST_LIVE=1` to run the paid tests against the real model.
+
+## Adding a job type
+
+Write one module in `src/estimator/jobs/` with its required measurements, settings and quantity formulas, then list it in `jobs/__init__.py`. The checks are shared.
+
+## Data
+
+The contractor, customers and prices are invented. License limits come from [G.S. 87-1](https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_87/GS_87-1.html) and [G.S. 89D](https://www.ncleg.gov/enactedlegislation/statutes/html/bychapter/chapter_89d.html), checked December 29, 2026. This is not legal advice.
+
+## License
+
+[MIT](LICENSE)
