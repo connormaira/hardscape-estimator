@@ -4,7 +4,7 @@ Turns a homeowner's message into a line-item hardscaping estimate, or a clear re
 
 A Claude model does two small jobs: it finds facts in the message and words the reply. Plain code checks its work and does all the pricing.
 
-**Status:** early build. On December 28, 2026, the message-reading step passed a live test on three messages with Claude Opus 5.6. The reply step has not been tested live.
+**Status:** early build. On December 28, 2026, all 25 live tests passed in one run with Claude Opus 5.6: 23 message readings and two replies. The messages were short and invented, and one run doesn't show how consistent the model is.
 
 ## What it refuses to do
 
