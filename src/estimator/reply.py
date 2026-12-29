@@ -23,11 +23,12 @@ from .stops import NeedsInfo, Stop
 MAX_TRIES = 2
 MAX_CHARS = 600
 
+_THANKS = "Thank you for reaching out about your project."
+_TALK = "Please let us know if you have questions or would like to talk it over."
 PLAIN = {
-    "estimate": ("Thank you for reaching out about your project.",
-                 "Please let us know if you have questions or would like to talk it over."),
-    "questions": ("Thank you for reaching out about your project.",
-                  "Once we have that, we can work on an estimate for you."),
+    "ballpark": (_THANKS, _TALK),
+    "estimate": (_THANKS, _TALK),
+    "questions": (_THANKS, "Once we have that, we can work on an estimate for you."),
 }
 
 SYSTEM = """You write the opening and closing of a contractor's reply to a homeowner. \
@@ -35,6 +36,7 @@ Another program puts the facts between them: the size, price, scope or questions
 
 - Friendly, plain and brief: one or two sentences each.
 - No figures, in digits or in words. No sizes, prices, dates or timing.
+- If the facts are a ballpark, call it a ballpark, never an estimate or a quote.
 - No promises or claims: nothing about licenses, insurance, warranties, discounts, \
 schedules, experience or quality.
 - Don't answer requests in the message. The program or the contractor does that.
@@ -56,6 +58,7 @@ _CLAIMS = re.compile(
     r"warrant\w*|promis\w*|discount\w*|free|cheap\w*|lowest|best|deals?|bids?|refund\w*|"
     r"today|tomorrow|tonight|week\w*|month\w*|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|"
     r"years?|experience\w*|deposit\w*|contract|permits?)\b", re.IGNORECASE)
+_FIRMER = re.compile(r"\b(?:estimat\w*|quot(?:e|es|ed|ing|ation|ations))\b", re.IGNORECASE)
 _LINKS = re.compile(r"https?:|www\.|@|[$\u20ac\u00a3%#*<>\[\]{}|]")
 
 
@@ -64,6 +67,7 @@ class Draft:
     opening: str
     facts: str
     closing: str
+    kind: str                       # "ballpark", "estimate" or "questions"
     written_by: str                 # "model", "plain wording" or "contractor"
     rejected: list[str] = field(default_factory=list)
     usage: list[Any] = field(default_factory=list)
@@ -73,7 +77,7 @@ class Draft:
         return f"{self.opening}\n\n{self.facts}\n\n{self.closing}\n"
 
 
-def problems(text: str) -> list[str]:
+def problems(text: str, kind: str) -> list[str]:
     """Why this wording can't be used. Empty means it can."""
     out = []
     if not text.strip():
@@ -87,6 +91,8 @@ def problems(text: str) -> list[str]:
     claims = _CLAIMS.findall(text)
     if claims:
         out.append(f"it makes a claim or promise: {claims}")
+    if kind == "ballpark" and _FIRMER.search(text):
+        out.append("it calls a ballpark an estimate or a quote")
     if _LINKS.search(text):
         out.append("it contains a link or symbol")
     return out
@@ -116,7 +122,10 @@ def facts_block(result: Estimate | NeedsInfo) -> str:
 
 def draft(message: str, result: Estimate | NeedsInfo, client: Any = None) -> Draft:
     """client=None uses the plain wording and makes no model call."""
-    kind = "questions" if isinstance(result, NeedsInfo) else "estimate"
+    if isinstance(result, NeedsInfo):
+        kind = "questions"
+    else:
+        kind = "estimate" if result.site_visited else "ballpark"
     facts = facts_block(result)
     rejected: list[str] = []
     usage: list[Any] = []
@@ -131,10 +140,10 @@ def draft(message: str, result: Estimate | NeedsInfo, client: Any = None) -> Dra
             rejected.append(s.message)
             break
         usage.append(used)
-        found = problems(data["opening"]) + problems(data["closing"])
+        found = problems(data["opening"], kind) + problems(data["closing"], kind)
         if not found:
             return Draft(data["opening"].strip(), facts, data["closing"].strip(),
-                         "model", rejected, usage)
+                         kind, "model", rejected, usage)
         rejected.append("; ".join(found))
     opening, closing = PLAIN[kind]
-    return Draft(opening, facts, closing, "plain wording", rejected, usage)
+    return Draft(opening, facts, closing, kind, "plain wording", rejected, usage)

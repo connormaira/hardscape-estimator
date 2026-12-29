@@ -4,7 +4,7 @@ Turns a homeowner's message into a line-item hardscaping estimate, or a clear re
 
 A Claude model does two small jobs: it finds facts in the message and words the reply. Plain code checks its work and does all the pricing.
 
-**Status:** early build. On December 28, 2026, all 25 live tests passed in one run with Claude Opus 5.6: 23 message readings and two replies. The messages were short and invented, and one run doesn't show how consistent the model is.
+**Tested live:** on December 28, 2026, all 25 live tests passed in one run on Claude Opus 5.6: 20 invented inquiries, three sample messages and two replies. The messages were short and invented, so this doesn't measure accuracy on real customers.
 
 ## What it refuses to do
 
@@ -21,7 +21,7 @@ A price is shown only when every check passes, in this order:
 
 ## The reply
 
-The model writes an opening and a closing. Code writes everything between them: size, price, what's included and any questions. Wording that contains a figure, a promise or a link is rejected. After two rejections, a plain fixed wording is used.
+The model writes an opening and a closing. Code writes everything between them: size, price, what's included and any questions. Wording that contains a figure, a promise or a link is rejected, and so is calling a ballpark an estimate. After two rejections, a plain fixed wording is used.
 
 The contractor then types `approve`, `edit` or `reject`. Approving saves a text file. Nothing here can send a message.
 

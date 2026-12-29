@@ -46,7 +46,15 @@ def test_bad_wording_is_rejected_then_replaced(build, bad):
     d = reply.draft("a patio", build(), c)
     assert d.written_by == "plain wording"
     assert len(c.sent) == len(d.rejected) == reply.MAX_TRIES
-    assert (d.opening, d.closing) == reply.PLAIN["estimate"]
+    assert (d.opening, d.closing) == reply.PLAIN["ballpark"]
+
+
+@pytest.mark.parametrize("word", ["Here is your estimate.", "Here is your quote."])
+def test_a_ballpark_is_never_called_an_estimate(build, job, word):
+    c = client({**GOOD, "opening": word})
+    assert reply.draft("a patio", build(), c).written_by == "plain wording"
+    job["contractor"]["site_visited"] = True
+    assert reply.draft("a patio", build(), c).opening == word
 
 
 def test_second_try_can_succeed(build):
@@ -63,7 +71,8 @@ def test_refusal_uses_plain_wording(build):
 
 
 def test_plain_wording_passes_its_own_checks():
-    assert not [p for pair in reply.PLAIN.values() for t in pair for p in reply.problems(t)]
+    assert not [p for kind, pair in reply.PLAIN.items() for t in pair
+                for p in reply.problems(t, kind)]
 
 
 def test_questions_reply_leaves_out_contractor_questions():
@@ -130,3 +139,4 @@ def test_live_reply(build, message):
     d = reply.draft(message, build(), anthropic.Anthropic())
     print(f"\nrejected={d.rejected} usage={[(u.input_tokens, u.output_tokens) for u in d.usage]}\n{d.text}")
     assert d.written_by == "model"
+    assert "estimat" not in (d.opening + d.closing).lower()

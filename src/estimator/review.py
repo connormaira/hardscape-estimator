@@ -23,7 +23,7 @@ def decide(d: Draft, ask: Callable[[str], str] = input,
                 opening = ask("Opening (Enter keeps it): ").strip() or d.opening
                 closing = ask("Closing (Enter keeps it): ").strip() or d.closing
                 for name, text in (("opening", opening), ("closing", closing)):
-                    for p in problems(text):
+                    for p in problems(text, d.kind):
                         show(f"Check your {name}: {p}.")
                 d.opening, d.closing, d.written_by = opening, closing, "contractor"
         except (EOFError, KeyboardInterrupt):
