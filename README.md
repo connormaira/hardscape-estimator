@@ -14,7 +14,7 @@ A price is shown only when every check passes, in this order:
 |---|---|
 | Reading | The model's answer is cut off, refused or the wrong shape |
 | Scope | The message mentions work it can't price, such as gas, electrical or walls |
-| Facts | A measurement is missing, unclear, not in feet, or not in the customer's own words |
+| Facts | A measurement is missing, unclear, not in whole or decimal feet, or not in the customer's own words |
 | Settings | A contractor setting is missing or out of range |
 | Price | A price is missing, expired, undated, unsourced or in the wrong unit |
 | License | The total reaches a North Carolina limit the contractor isn't licensed for |

@@ -17,8 +17,10 @@ LIMITS = {"length_ft": (Decimal(4), Decimal(100)),
 
 # Words that mean these formulas don't apply. Leaving work out can't fix that.
 NOT_FOR = {
-    r"l[- ]?shaped?|round|circular|circle|curved?|oval|kidney|irregular|octagon\w*|hexagon\w*":
+    r"l[- ]?shaped?|round(?:ed)?|circular|semi[- ]?circ\w*|triang\w*|circle|curved?|oval|kidney|irregular|octagon\w*|hexagon\w*":
         "only rectangular patios can be priced",
+    r"(?:[2-9]|two|three|four|several|multiple|both|(?:couple|pair) of) (?:\w+ ){0,2}patios":
+        "only one patio can be priced at a time",
     r"stamped|poured|flagstones?|bluestone|travertine|porcelain|slate":
         "only concrete paver patios can be priced",
 }

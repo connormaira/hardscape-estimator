@@ -25,6 +25,17 @@ _OTHER_UNITS = re.compile(
 )
 _RANGE = re.compile(r"\bbetween\s+\d|\d\s*(?:ft|feet|')?\s*(?:-|\u2013|\u2014|\bto\b|\bor\b)\s*\d",
                     re.IGNORECASE)
+# "16½", "16 1/2", "16 and a half", "16' 6": reading these as 16 prices the
+# wrong patio, so a person confirms them.
+_FEET = r"(?:ft\.?|feet|foot|['\u2019\u2032])"
+_PART_FEET = re.compile(
+    rf"[\u00bc-\u00be\u2150-\u215e]|\d\s*[/\u2044]\s*\d|\d\s*{_FEET}\s*\d"
+    rf"|\d\s*{_FEET}?\s*(?:and|&)\s+(?:a|one|three)[\s-]+(?:half|third|quarter)",
+    re.IGNORECASE)
+# "up to 16x20" and "not 16x20" give a limit, not a size.
+_NOT_A_SIZE = re.compile(
+    r"\b(?:not|up to|at (?:least|most)|(?:no )?(?:more|less|bigger|smaller|larger|"
+    r"longer|wider) than|max(?:imum)?|min(?:imum)?)(?: of)?\s+(?:a |an )?\d", re.IGNORECASE)
 _NUMBER = re.compile(r"(?<![\d.,])\d+(?:,\d{3})*(?:\.\d+)?(?![\d])")
 
 
@@ -45,7 +56,7 @@ def quote_in_message(quote: str, message: str) -> bool:
     return bool(q) and q in squash(message)
 
 
-def in_context(quote: str, message: str) -> list[str]:
+def in_context(quote: str, message: str, reach: int = 8) -> list[str]:
     """Each place the quote appears, with a little text either side, so a
     trimmed quote can't hide "meters" or the other half of a range."""
     q, msg, out, at = squash(quote), squash(message), [], -1
@@ -55,7 +66,7 @@ def in_context(quote: str, message: str) -> list[str]:
             q[-1].isdigit() and re.match(r"[.,]?\d", msg[end:]) is not None)
         if cut_number:
             raise Stop("facts", f"the quote {quote!r} cuts a number in half")
-        out.append(msg[max(0, at - 8):end + 8])
+        out.append(msg[max(0, at - reach):end + reach])
     return out
 
 
@@ -82,7 +93,10 @@ def customer_fact(field: str, raw: str, quote: str, message: str) -> Fact:
     nearby = in_context(quote, message)
     if any(_OTHER_UNITS.search(t) for t in nearby):
         raise NeedsInfo([f"Please confirm the {label(field)} in feet."])
-    if any(_RANGE.search(t) for t in nearby):
+    wider = in_context(quote, message, 20)
+    if any(_PART_FEET.search(t) for t in wider):
+        raise NeedsInfo([f"Please confirm the {label(field)} in feet and inches."])
+    if any(_RANGE.search(t) for t in nearby) or any(_NOT_A_SIZE.search(t) for t in wider):
         raise NeedsInfo([f"Which exact {label(field)} should we use, in feet?"])
     try:
         value = to_decimal(raw, field)

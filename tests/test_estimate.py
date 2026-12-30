@@ -175,6 +175,16 @@ def test_bad_measurement_stops(build, message, quote, length, width):
     ("patio 16x20 or 18x22", "16x20", "16", "20"),   # two options
     ("patio 16 to 18 by 20", "16 to 18 by 20", "16", "20"),
     ("patio 16x20", "16x20", "16", "16"),            # one 16 used twice
+    ("patio 16\u00bd x 20", "16\u00bd x 20", "16", "20"),    # part of a foot dropped
+    ("patio 16\u00bd x 20", "16", "16", "20"),
+    ("patio 16 1/2 x 20", "16 1/2 x 20", "16", "20"),
+    ("patio 16 and a half by 20", "16 and a half by 20", "16", "20"),
+    ("patio 16 feet and a half by 20", "16", "16", "20"),
+    ("patio 16' 6 x 20'", "16' 6 x 20'", "16", "20"),
+    ("patio 16 ft 6 x 20 ft", "16 ft 6 x 20 ft", "16", "20"),
+    ("patio up to 16x20", "16x20", "16", "20"),      # a limit, not a size
+    ("patio, at least 16x20", "16x20", "16", "20"),
+    ("patio, not 16x20 but bigger", "16x20", "16", "20"),
 ])
 def test_unclear_measurement_is_a_question(build, message, quote, length, width):
     with pytest.raises(NeedsInfo):
@@ -182,9 +192,11 @@ def test_unclear_measurement_is_a_question(build, message, quote, length, width)
 
 
 @pytest.mark.parametrize("message", [
-    "patio 16x20", "patio, 16' x 20'", "patio 16 ft by 20 ft", "patio 16.0 by 20 feet, more later"])
+    "patio 16x20", "patio 16x20 and a table", "patio 16x20 with room for 6", "patio, 16' x 20'", "patio 16 ft by 20 ft", "patio 16.0 by 20 feet, more later"])
 def test_ways_to_write_feet(build, message):
-    quote = message.split("patio")[1].strip(", ").removesuffix(", more later")
+    quote = message.split("patio")[1].strip(", ")
+    for later in (", more later", " and a table", " with room for 6"):
+        quote = quote.removesuffix(later)
     assert build(message=message, reading=patio(quote)).total == D("7180.80")
 
 
@@ -192,10 +204,21 @@ def test_ways_to_write_feet(build, message):
 
 @pytest.mark.parametrize("extra", [
     "with a gas line", "plus outlets", "and a sink", "and a retaining wall",
-    "with steps", "and a fire pit", "tear out the old slab", "and fix the drainage"])
+    "with steps", "and a fire pit", "tear out the old slab", "and fix the drainage",
+    "and a fire-pit", "where the old slab is", "take out the brick first", "and a bbq",
+    "with lamp posts", "with low voltage light", "for our hot tubs", "semi-circular"])
 def test_word_scan_catches_work_the_model_missed(build, extra):
     with pytest.raises(Stop) as s:
         build(message=f"We want a patio, 16x20, {extra}.")
+    assert s.value.gate == "scope"
+
+
+@pytest.mark.parametrize("message", [
+    "We want 2 patios, each 16x20.", "Two paver patios please, 16x20 each. One patio per side."])
+def test_two_patios_are_not_priced_as_one(build, job, message):
+    job["reading"]["work_items"] = [{"category": "paver_patio", "quote": "patios"}]
+    with pytest.raises(Stop) as s:
+        build(message=message)
     assert s.value.gate == "scope"
 
 

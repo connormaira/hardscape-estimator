@@ -15,17 +15,19 @@ from .stops import Stop
 OTHER = "other"
 CATEGORIES = {
     "gas": r"gas|propane|gas ?lines?",
-    "electrical": r"electric\w*|wir(?:e|es|ing)|outlets?|lights|lighting|hot tub",
-    "plumbing": r"plumb\w*|water lines?|sinks?|sewers?|irrigation|sprinklers?",
+    "electrical": r"electric\w*|wir(?:e|es|ing)|outlets?|lights|lighting|lamp\w*|"
+                  r"(?:voltage|flood|porch|post|led|solar)[- ]?light|hot[- ]?tubs?",
+    "plumbing": r"plumb\w*|water[- ]?lines?|sinks?|sewers?|irrigation|sprinklers?",
     "retaining_wall": r"retaining|walls?",
     "steps": r"steps?|stairs?|staircase",
-    "fire_feature": r"fire ?pits?|fire ?places?|fire ?bowls?",
-    "outdoor_kitchen": r"kitchens?|grill(?:s| island)?",
-    "walkway": r"walk ?ways?|paths?|pathways?",
+    "fire_feature": r"fire[- ]?(?:pits?|places?|bowls?|tables?)",
+    "outdoor_kitchen": r"kitchens?|grill(?:s| island)?|bbqs?|barbe[cq]ues?",
+    "walkway": r"walk[- ]?ways?|paths?|pathways?",
     "driveway": r"driveways?|aprons?",
     "drainage": r"drain\w*|flood\w*|standing water|pudd\w*",
     "demolition": r"demo\w*|remove|removal|tear(?:ing)? (?:out|up)|rip(?:ping)? (?:out|up)|"
-                  r"replac\w*|existing (?:patio|slab|concrete|deck)",
+                  r"replac\w*|existing (?:patio|concrete)|slabs?|haul\w*|get rid of|"
+                  r"(?:tak|break|pull)(?:e|ing)? (?:out|up)",
     "grading": r"slop(?:e|es|ed|ing)|hills?|hillside|steep|uneven|grading|level(?:ed|ing)",
     "pool": r"pools?",
     "structure": r"pergolas?|roof\w*|covered|gazebos?|decks?|pavilions?",
