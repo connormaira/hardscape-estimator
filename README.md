@@ -44,7 +44,7 @@ The model only reads each message. Code decides what it means, and a plain "yes"
 PYTHONPATH=src python -m estimator.chat sample/conversation.json
 ```
 
-`demo/index.html` plays back four recorded conversations in a browser. The readings behind them were written by hand, and the page says so.
+[Try the recorded demo](https://connormaira.github.io/hardscape-demo.html). It plays back four recorded conversations in your browser, from `demo/index.html`. The readings behind them were written by hand, and the page says so.
 
 ## Run it
 
