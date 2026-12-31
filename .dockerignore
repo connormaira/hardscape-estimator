@@ -6,3 +6,5 @@ __pycache__/
 out/
 private/
 .git
+node_modules/
+demo/build/

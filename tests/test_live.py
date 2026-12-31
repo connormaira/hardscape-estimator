@@ -7,8 +7,9 @@ import os
 
 import pytest
 
-from conftest import ROOT
+from conftest import ROOT, TODAY
 from estimator import read_message
+from estimator.conversation import Conversation
 
 pytestmark = pytest.mark.skipif(os.environ.get("EST_LIVE") != "1",
                                 reason="paid test: set EST_LIVE=1")
@@ -24,3 +25,26 @@ def test_live_reading(name):
     assert {w["category"] for w in want["work_items"]} <= {w["category"] for w in data["work_items"]}
     assert ({(m["field"], m["value"]) for m in data["measurements"]}
             == {(m["field"], m["value"]) for m in want["measurements"]})
+
+
+CONVERSATIONS = [json.loads(x) for x in
+                 (ROOT / "evals/conversations.jsonl").read_text().splitlines()]
+
+
+@pytest.mark.parametrize("case", CONVERSATIONS, ids=lambda c: c["id"])
+def test_live_conversation(case, job):
+    """The model reads each message; the outcome must match the hand-written readings."""
+    import anthropic
+    client = anthropic.Anthropic()
+    c = Conversation(case["contractor"], job["profile"], job["prices"], TODAY)
+    for m in case["messages"]:
+        reading = None
+        if c.needs_reading(m["text"]):
+            reading, usage = read_message.read_turn(m["text"], c.asked, "paver_patio", client)
+            print(f"\nin={usage.input_tokens} out={usage.output_tokens} {reading}")
+        c.add(m["text"], reading)
+        if c.closed:
+            break
+    assert [t.kind for t in c.turns] == case["expect"]
+    if "total" in case:
+        assert str(c.turns[-1].result.total) == case["total"]

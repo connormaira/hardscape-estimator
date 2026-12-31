@@ -1,0 +1,318 @@
+[
+ {
+  "title": "Takes back the fire pit",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "How much for a paver patio with a gas fire pit?",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     },
+     {
+      "quote": "gas fire pit",
+      "means": "mentions: fire feature"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for reaching out about your project.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n- We can't price the gas fire pit by message. Should we price the patio without it?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "16x20. Actually, skip the fire pit.",
+    "marks": [
+     {
+      "quote": "skip the fire pit",
+      "means": "leave out: fire feature"
+     },
+     {
+      "quote": "16x20",
+      "means": "length 16 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "readback",
+    "reply": "Thank you for getting back to us.\n\nHere is what we have now:\n\n- Paver patio: length 16 ft, width 20 ft\n- Left out: gas fire pit\n\nIf that's right, just reply yes. If not, tell us what to change.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "Yes, that's right.",
+    "marks": [],
+    "read_by_ai": false,
+    "kind": "estimate",
+    "reply": "Thank you for getting back to us.\n\nPaver patio: length 16 ft, width 20 ft\nBallpark price: $7,180.80\nIncludes: dig out and haul away, compacted gravel base, bedding sand, concrete pavers, edge restraint, joint sand, installation labor.\nNot included: fire feature.\nPrices hold until December 31, 2027.\nThis is a starting figure. The final price depends on a site visit.\n\nPlease let us know if you have questions or would like to talk it over.\n",
+    "why": null,
+    "estimate": {
+     "total": "$7,180.80",
+     "sizes": [
+      "Length 16 ft, from “16x20” in message 2",
+      "Width 20 ft, from “16x20” in message 2"
+     ],
+     "lines": [
+      {
+       "name": "Dig out and haul away",
+       "how": "357 sq ft including the edge allowance x 9.375 in deep",
+       "cost": "$605.00"
+      },
+      {
+       "name": "Compacted gravel base",
+       "how": "357 sq ft including the edge allowance x 6 in deep",
+       "cost": "$315.00"
+      },
+      {
+       "name": "Bedding sand",
+       "how": "320 sq ft x 1 in deep",
+       "cost": "$40.00"
+      },
+      {
+       "name": "Concrete pavers",
+       "how": "320 sq ft + 10% waste",
+       "cost": "$1,760.00"
+      },
+      {
+       "name": "Edge restraint",
+       "how": "2 x (16 + 20) ft",
+       "cost": "$144.00"
+      },
+      {
+       "name": "Joint sand",
+       "how": "320 sq ft / 40 sq ft per bag",
+       "cost": "$240.00"
+      },
+      {
+       "name": "Installation labor",
+       "how": "16 x 20 ft",
+       "cost": "$2,880.00"
+      }
+     ],
+     "markup": "$1,196.80"
+    }
+   }
+  ]
+ },
+ {
+  "title": "Corrects the size",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "We'd love a paver patio, 16x20.",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     },
+     {
+      "quote": "16x20",
+      "means": "length 16 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "estimate",
+    "reply": "Thank you for reaching out about your project.\n\nPaver patio: length 16 ft, width 20 ft\nBallpark price: $7,180.80\nIncludes: dig out and haul away, compacted gravel base, bedding sand, concrete pavers, edge restraint, joint sand, installation labor.\nPrices hold until December 31, 2027.\nThis is a starting figure. The final price depends on a site visit.\n\nPlease let us know if you have questions or would like to talk it over.\n",
+    "why": null,
+    "estimate": {
+     "total": "$7,180.80",
+     "sizes": [
+      "Length 16 ft, from “16x20” in message 1",
+      "Width 20 ft, from “16x20” in message 1"
+     ],
+     "lines": [
+      {
+       "name": "Dig out and haul away",
+       "how": "357 sq ft including the edge allowance x 9.375 in deep",
+       "cost": "$605.00"
+      },
+      {
+       "name": "Compacted gravel base",
+       "how": "357 sq ft including the edge allowance x 6 in deep",
+       "cost": "$315.00"
+      },
+      {
+       "name": "Bedding sand",
+       "how": "320 sq ft x 1 in deep",
+       "cost": "$40.00"
+      },
+      {
+       "name": "Concrete pavers",
+       "how": "320 sq ft + 10% waste",
+       "cost": "$1,760.00"
+      },
+      {
+       "name": "Edge restraint",
+       "how": "2 x (16 + 20) ft",
+       "cost": "$144.00"
+      },
+      {
+       "name": "Joint sand",
+       "how": "320 sq ft / 40 sq ft per bag",
+       "cost": "$240.00"
+      },
+      {
+       "name": "Installation labor",
+       "how": "16 x 20 ft",
+       "cost": "$2,880.00"
+      }
+     ],
+     "markup": "$1,196.80"
+    }
+   },
+   {
+    "message": "Sorry, make it 14x20.",
+    "marks": [
+     {
+      "quote": "14x20",
+      "means": "length 14 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "readback",
+    "reply": "Thank you for getting back to us.\n\nHere is what we have now:\n\n- Paver patio: length 14 ft, width 20 ft\n\nIf that's right, just reply yes. If not, tell us what to change.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "yes",
+    "marks": [],
+    "read_by_ai": false,
+    "kind": "estimate",
+    "reply": "Thank you for getting back to us.\n\nPaver patio: length 14 ft, width 20 ft\nBallpark price: $6,319.20\nIncludes: dig out and haul away, compacted gravel base, bedding sand, concrete pavers, edge restraint, joint sand, installation labor.\nPrices hold until December 31, 2027.\nThis is a starting figure. The final price depends on a site visit.\n\nPlease let us know if you have questions or would like to talk it over.\n",
+    "why": null,
+    "estimate": {
+     "total": "$6,319.20",
+     "sizes": [
+      "Length 14 ft, from “14x20” in message 2",
+      "Width 20 ft, from “14x20” in message 2"
+     ],
+     "lines": [
+      {
+       "name": "Dig out and haul away",
+       "how": "315 sq ft including the edge allowance x 9.375 in deep",
+       "cost": "$550.00"
+      },
+      {
+       "name": "Compacted gravel base",
+       "how": "315 sq ft including the edge allowance x 6 in deep",
+       "cost": "$270.00"
+      },
+      {
+       "name": "Bedding sand",
+       "how": "280 sq ft x 1 in deep",
+       "cost": "$40.00"
+      },
+      {
+       "name": "Concrete pavers",
+       "how": "280 sq ft + 10% waste",
+       "cost": "$1,540.00"
+      },
+      {
+       "name": "Edge restraint",
+       "how": "2 x (14 + 20) ft",
+       "cost": "$136.00"
+      },
+      {
+       "name": "Joint sand",
+       "how": "280 sq ft / 40 sq ft per bag",
+       "cost": "$210.00"
+      },
+      {
+       "name": "Installation labor",
+       "how": "14 x 20 ft",
+       "cost": "$2,520.00"
+      }
+     ],
+     "markup": "$1,053.20"
+    }
+   }
+  ]
+ },
+ {
+  "title": "Mentions an old slab later",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "Paver patio please",
+    "marks": [
+     {
+      "quote": "Paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for reaching out about your project.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "16x20, there's an old slab there now",
+    "marks": [
+     {
+      "quote": "old slab",
+      "means": "mentions: demolition"
+     },
+     {
+      "quote": "16x20",
+      "means": "length 16 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "handover",
+    "reply": "Thank you for the details.\n\nThis one needs a person to look at it.\n\nWe'll talk it through with you directly.\n",
+    "why": "the job may include work this tool can't price: 'old slab'",
+    "estimate": null
+   }
+  ]
+ },
+ {
+  "title": "Never gives a size",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "Price for a paver patio?",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for reaching out about your project.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "Just a normal size paver patio",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for getting back to us.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "You know, a regular paver patio",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "handover",
+    "reply": "Thank you for the details.\n\nThis one needs a person to look at it.\n\nWe'll talk it through with you directly.\n",
+    "why": "still unclear after 2 rounds of questions: How long should the patio be, in feet? How wide should the patio be, in feet?",
+    "estimate": null
+   }
+  ]
+ }
+]

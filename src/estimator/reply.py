@@ -18,7 +18,7 @@ from typing import Any
 from .estimate import Estimate
 from .facts import label
 from .read_message import ask
-from .stops import NeedsInfo, Stop
+from .stops import NeedsInfo, Readback, Stop
 
 MAX_TRIES = 2
 MAX_CHARS = 600
@@ -29,10 +29,15 @@ PLAIN = {
     "ballpark": (_THANKS, _TALK),
     "estimate": (_THANKS, _TALK),
     "questions": (_THANKS, "Once we have that, we can work on an estimate for you."),
+    "readback": (_THANKS, "If that's right, just reply yes. If not, tell us what to change."),
 }
+_THANKS_AGAIN = "Thank you for getting back to us."
+HANDOVER = ("Thank you for the details.", "This one needs a person to look at it.",
+            "We'll talk it through with you directly.")
 
 SYSTEM = """You write the opening and closing of a contractor's reply to a homeowner. \
-Another program puts the facts between them: the size, price, scope or questions.
+Another program puts the facts between them: the size, price, scope, questions, or a \
+summary to confirm.
 
 - Friendly, plain and brief: one or two sentences each.
 - No figures, in digits or in words. No sizes, prices, dates or timing.
@@ -67,7 +72,7 @@ class Draft:
     opening: str
     facts: str
     closing: str
-    kind: str                       # "ballpark", "estimate" or "questions"
+    kind: str                       # "ballpark", "estimate", "questions", "readback" or "handover"
     written_by: str                 # "model", "plain wording" or "contractor"
     rejected: list[str] = field(default_factory=list)
     usage: list[Any] = field(default_factory=list)
@@ -98,9 +103,11 @@ def problems(text: str, kind: str) -> list[str]:
     return out
 
 
-def facts_block(result: Estimate | NeedsInfo) -> str:
+def facts_block(result: Estimate | NeedsInfo | Readback) -> str:
     """Everything with a figure in it, written by code. The markup and the
     contractor's unit prices stay out of the customer's copy."""
+    if isinstance(result, Readback):
+        return "Here is what we have now:\n\n" + "\n".join(f"- {x}" for x in result.lines)
     if isinstance(result, NeedsInfo):
         asks = [q for q in result.questions if not q.startswith("Contractor:")]
         if not asks:
@@ -120,9 +127,12 @@ def facts_block(result: Estimate | NeedsInfo) -> str:
     return "\n".join(out)
 
 
-def draft(message: str, result: Estimate | NeedsInfo, client: Any = None) -> Draft:
+def draft(message: str, result: Estimate | NeedsInfo | Readback, client: Any = None,
+          follow_up: bool = False) -> Draft:
     """client=None uses the plain wording and makes no model call."""
-    if isinstance(result, NeedsInfo):
+    if isinstance(result, Readback):
+        kind = "readback"
+    elif isinstance(result, NeedsInfo):
         kind = "questions"
     else:
         kind = "estimate" if result.site_visited else "ballpark"
@@ -146,4 +156,6 @@ def draft(message: str, result: Estimate | NeedsInfo, client: Any = None) -> Dra
                          kind, "model", rejected, usage)
         rejected.append("; ".join(found))
     opening, closing = PLAIN[kind]
+    if follow_up:
+        opening = _THANKS_AGAIN
     return Draft(opening, facts, closing, kind, "plain wording", rejected, usage)

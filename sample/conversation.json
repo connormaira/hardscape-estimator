@@ -1,0 +1,56 @@
+{
+  "contractor": {
+    "ground": "grass",
+    "prior_12mo_usd": "0"
+  },
+  "messages": [
+    {
+      "text": "How much for a paver patio with a gas fire pit?",
+      "reading": {
+        "work": [
+          {
+            "category": "paver_patio",
+            "action": "want",
+            "quote": "paver patio"
+          },
+          {
+            "category": "fire_feature",
+            "action": "want",
+            "quote": "gas fire pit"
+          }
+        ],
+        "measurements": [],
+        "ground": []
+      }
+    },
+    {
+      "text": "16x20. Actually, skip the fire pit.",
+      "reading": {
+        "work": [
+          {
+            "category": "fire_feature",
+            "action": "drop",
+            "quote": "skip the fire pit"
+          }
+        ],
+        "measurements": [
+          {
+            "field": "length_ft",
+            "value": "16",
+            "quote": "16x20"
+          },
+          {
+            "field": "width_ft",
+            "value": "20",
+            "quote": "16x20"
+          }
+        ],
+        "ground": []
+      }
+    },
+    {
+      "text": "Yes, that's right.",
+      "reading": null
+    }
+  ]
+}

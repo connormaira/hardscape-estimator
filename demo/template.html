@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hardscape-estimator: recorded conversations</title>
+<meta name="description" content="Four recorded conversations between invented homeowners and a tool that won't price a patio until the facts are settled.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151a21);--alt:light-dark(#f3f1ec,#1b212a);--ink:light-dark(#111418,#f1f0ec);--soft:light-dark(#50565e,#b3b8bf);--line:light-dark(#d9d7d0,#303843);--accent:light-dark(#c2410c,#f58a55);--mark:light-dark(#ffdcc7,#5a2f17);--night:#16304b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);max-width:18ch}h2{font-size:24px}
+h3{font:600 14px/1.4 Inter,system-ui,sans-serif;color:var(--soft);margin:0 0 6px}
+p{margin:0;max-width:62ch}ul{margin:0;padding-left:1.2em}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--night);color:#f1f0ec;padding-block:clamp(32px,5vw,56px)}
+header .wrap{display:grid;gap:16px}header p{color:#d5dde8}header a{color:#ffc9a3}
+main{padding-block:32px 64px}
+.soft{color:var(--soft);font-size:15px}
+#picker{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 24px}
+button{font:600 16px/1.3 Inter,system-ui,sans-serif;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:8px;min-height:48px;padding:8px 18px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #f58a55;outline-offset:3px}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.main{background:#c2410c;border-color:#c2410c;color:#fff}.btn.main:hover{background:#9a3412}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.turn{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"said panel" "draft panel";grid-template-rows:auto 1fr;gap:20px 32px;padding-block:28px;border-top:1px solid var(--line);margin-top:20px;scroll-margin-top:8px}
+.said{grid-area:said}.panel{grid-area:panel}.draft{grid-area:draft}
+.bubble{background:var(--alt);border-radius:14px;padding:14px 18px;white-space:pre-line;overflow-wrap:anywhere}
+.reply{background:transparent;border:1px solid var(--line);font-size:16px}
+.draft .soft{margin-top:8px}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:1px 4px}
+.panel{font-size:16px}.panel h3:not(:first-child){margin-top:18px}
+.read{list-style:none;padding:0;display:grid;gap:6px}
+.decision{font-weight:600}.why{margin-top:6px;color:var(--soft)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding-block:9px}
+details ul{margin-bottom:10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--soft);font-size:14px}
+.cost{text-align:right;padding-left:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{font-weight:600}tr:last-child small{font-weight:400}
+textarea{width:100%;font:16px/1.6 Inter,system-ui,sans-serif;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:14px;padding:14px 18px}
+.end{padding-block:20px;border-top:1px solid var(--line);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.turn{grid-template-columns:minmax(0,1fr);grid-template-areas:"said" "panel" "draft";grid-template-rows:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>No price until the facts are settled</h1>
+  <p>You're the contractor. Pick a homeowner, read their messages and decide what goes back.</p>
+  <p><strong>This is a recording, not live AI.</strong> The homeowners, prices and AI readings were written by hand. The decisions, prices and replies come from the project's real code. <a href="https://github.com/connormaira/hardscape-estimator">See the code</a>.</p>
+</div></header>
+<main class="wrap">
+  <h2>Pick a homeowner</h2>
+  <div id="picker"></div>
+  <div id="thread"></div>
+  <p id="live" class="sr" role="status"></p>
+</main>
+<script type="application/json" id="runs">/*RUNS*/</script>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

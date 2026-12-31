@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hardscape-estimator: recorded conversations</title>
+<meta name="description" content="Four recorded conversations between invented homeowners and a tool that won't price a patio until the facts are settled.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151a21);--alt:light-dark(#f3f1ec,#1b212a);--ink:light-dark(#111418,#f1f0ec);--soft:light-dark(#50565e,#b3b8bf);--line:light-dark(#d9d7d0,#303843);--accent:light-dark(#c2410c,#f58a55);--mark:light-dark(#ffdcc7,#5a2f17);--night:#16304b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);max-width:18ch}h2{font-size:24px}
+h3{font:600 14px/1.4 Inter,system-ui,sans-serif;color:var(--soft);margin:0 0 6px}
+p{margin:0;max-width:62ch}ul{margin:0;padding-left:1.2em}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--night);color:#f1f0ec;padding-block:clamp(32px,5vw,56px)}
+header .wrap{display:grid;gap:16px}header p{color:#d5dde8}header a{color:#ffc9a3}
+main{padding-block:32px 64px}
+.soft{color:var(--soft);font-size:15px}
+#picker{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 24px}
+button{font:600 16px/1.3 Inter,system-ui,sans-serif;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:8px;min-height:48px;padding:8px 18px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #f58a55;outline-offset:3px}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.main{background:#c2410c;border-color:#c2410c;color:#fff}.btn.main:hover{background:#9a3412}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.turn{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"said panel" "draft panel";grid-template-rows:auto 1fr;gap:20px 32px;padding-block:28px;border-top:1px solid var(--line);margin-top:20px;scroll-margin-top:8px}
+.said{grid-area:said}.panel{grid-area:panel}.draft{grid-area:draft}
+.bubble{background:var(--alt);border-radius:14px;padding:14px 18px;white-space:pre-line;overflow-wrap:anywhere}
+.reply{background:transparent;border:1px solid var(--line);font-size:16px}
+.draft .soft{margin-top:8px}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:1px 4px}
+.panel{font-size:16px}.panel h3:not(:first-child){margin-top:18px}
+.read{list-style:none;padding:0;display:grid;gap:6px}
+.decision{font-weight:600}.why{margin-top:6px;color:var(--soft)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding-block:9px}
+details ul{margin-bottom:10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--soft);font-size:14px}
+.cost{text-align:right;padding-left:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{font-weight:600}tr:last-child small{font-weight:400}
+textarea{width:100%;font:16px/1.6 Inter,system-ui,sans-serif;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:14px;padding:14px 18px}
+.end{padding-block:20px;border-top:1px solid var(--line);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.turn{grid-template-columns:minmax(0,1fr);grid-template-areas:"said" "panel" "draft";grid-template-rows:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>No price until the facts are settled</h1>
+  <p>You're the contractor. Pick a homeowner, read their messages and decide what goes back.</p>
+  <p><strong>This is a recording, not live AI.</strong> The homeowners, prices and AI readings were written by hand. The decisions, prices and replies come from the project's real code. <a href="https://github.com/connormaira/hardscape-estimator">See the code</a>.</p>
+</div></header>
+<main class="wrap">
+  <h2>Pick a homeowner</h2>
+  <div id="picker"></div>
+  <div id="thread"></div>
+  <p id="live" class="sr" role="status"></p>
+</main>
+<script type="application/json" id="runs">[
+ {
+  "title": "Takes back the fire pit",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "How much for a paver patio with a gas fire pit?",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     },
+     {
+      "quote": "gas fire pit",
+      "means": "mentions: fire feature"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for reaching out about your project.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n- We can't price the gas fire pit by message. Should we price the patio without it?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "16x20. Actually, skip the fire pit.",
+    "marks": [
+     {
+      "quote": "skip the fire pit",
+      "means": "leave out: fire feature"
+     },
+     {
+      "quote": "16x20",
+      "means": "length 16 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "readback",
+    "reply": "Thank you for getting back to us.\n\nHere is what we have now:\n\n- Paver patio: length 16 ft, width 20 ft\n- Left out: gas fire pit\n\nIf that's right, just reply yes. If not, tell us what to change.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "Yes, that's right.",
+    "marks": [],
+    "read_by_ai": false,
+    "kind": "estimate",
+    "reply": "Thank you for getting back to us.\n\nPaver patio: length 16 ft, width 20 ft\nBallpark price: $7,180.80\nIncludes: dig out and haul away, compacted gravel base, bedding sand, concrete pavers, edge restraint, joint sand, installation labor.\nNot included: fire feature.\nPrices hold until December 31, 2027.\nThis is a starting figure. The final price depends on a site visit.\n\nPlease let us know if you have questions or would like to talk it over.\n",
+    "why": null,
+    "estimate": {
+     "total": "$7,180.80",
+     "sizes": [
+      "Length 16 ft, from “16x20” in message 2",
+      "Width 20 ft, from “16x20” in message 2"
+     ],
+     "lines": [
+      {
+       "name": "Dig out and haul away",
+       "how": "357 sq ft including the edge allowance x 9.375 in deep",
+       "cost": "$605.00"
+      },
+      {
+       "name": "Compacted gravel base",
+       "how": "357 sq ft including the edge allowance x 6 in deep",
+       "cost": "$315.00"
+      },
+      {
+       "name": "Bedding sand",
+       "how": "320 sq ft x 1 in deep",
+       "cost": "$40.00"
+      },
+      {
+       "name": "Concrete pavers",
+       "how": "320 sq ft + 10% waste",
+       "cost": "$1,760.00"
+      },
+      {
+       "name": "Edge restraint",
+       "how": "2 x (16 + 20) ft",
+       "cost": "$144.00"
+      },
+      {
+       "name": "Joint sand",
+       "how": "320 sq ft / 40 sq ft per bag",
+       "cost": "$240.00"
+      },
+      {
+       "name": "Installation labor",
+       "how": "16 x 20 ft",
+       "cost": "$2,880.00"
+      }
+     ],
+     "markup": "$1,196.80"
+    }
+   }
+  ]
+ },
+ {
+  "title": "Corrects the size",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "We'd love a paver patio, 16x20.",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     },
+     {
+      "quote": "16x20",
+      "means": "length 16 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "estimate",
+    "reply": "Thank you for reaching out about your project.\n\nPaver patio: length 16 ft, width 20 ft\nBallpark price: $7,180.80\nIncludes: dig out and haul away, compacted gravel base, bedding sand, concrete pavers, edge restraint, joint sand, installation labor.\nPrices hold until December 31, 2027.\nThis is a starting figure. The final price depends on a site visit.\n\nPlease let us know if you have questions or would like to talk it over.\n",
+    "why": null,
+    "estimate": {
+     "total": "$7,180.80",
+     "sizes": [
+      "Length 16 ft, from “16x20” in message 1",
+      "Width 20 ft, from “16x20” in message 1"
+     ],
+     "lines": [
+      {
+       "name": "Dig out and haul away",
+       "how": "357 sq ft including the edge allowance x 9.375 in deep",
+       "cost": "$605.00"
+      },
+      {
+       "name": "Compacted gravel base",
+       "how": "357 sq ft including the edge allowance x 6 in deep",
+       "cost": "$315.00"
+      },
+      {
+       "name": "Bedding sand",
+       "how": "320 sq ft x 1 in deep",
+       "cost": "$40.00"
+      },
+      {
+       "name": "Concrete pavers",
+       "how": "320 sq ft + 10% waste",
+       "cost": "$1,760.00"
+      },
+      {
+       "name": "Edge restraint",
+       "how": "2 x (16 + 20) ft",
+       "cost": "$144.00"
+      },
+      {
+       "name": "Joint sand",
+       "how": "320 sq ft / 40 sq ft per bag",
+       "cost": "$240.00"
+      },
+      {
+       "name": "Installation labor",
+       "how": "16 x 20 ft",
+       "cost": "$2,880.00"
+      }
+     ],
+     "markup": "$1,196.80"
+    }
+   },
+   {
+    "message": "Sorry, make it 14x20.",
+    "marks": [
+     {
+      "quote": "14x20",
+      "means": "length 14 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "readback",
+    "reply": "Thank you for getting back to us.\n\nHere is what we have now:\n\n- Paver patio: length 14 ft, width 20 ft\n\nIf that's right, just reply yes. If not, tell us what to change.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "yes",
+    "marks": [],
+    "read_by_ai": false,
+    "kind": "estimate",
+    "reply": "Thank you for getting back to us.\n\nPaver patio: length 14 ft, width 20 ft\nBallpark price: $6,319.20\nIncludes: dig out and haul away, compacted gravel base, bedding sand, concrete pavers, edge restraint, joint sand, installation labor.\nPrices hold until December 31, 2027.\nThis is a starting figure. The final price depends on a site visit.\n\nPlease let us know if you have questions or would like to talk it over.\n",
+    "why": null,
+    "estimate": {
+     "total": "$6,319.20",
+     "sizes": [
+      "Length 14 ft, from “14x20” in message 2",
+      "Width 20 ft, from “14x20” in message 2"
+     ],
+     "lines": [
+      {
+       "name": "Dig out and haul away",
+       "how": "315 sq ft including the edge allowance x 9.375 in deep",
+       "cost": "$550.00"
+      },
+      {
+       "name": "Compacted gravel base",
+       "how": "315 sq ft including the edge allowance x 6 in deep",
+       "cost": "$270.00"
+      },
+      {
+       "name": "Bedding sand",
+       "how": "280 sq ft x 1 in deep",
+       "cost": "$40.00"
+      },
+      {
+       "name": "Concrete pavers",
+       "how": "280 sq ft + 10% waste",
+       "cost": "$1,540.00"
+      },
+      {
+       "name": "Edge restraint",
+       "how": "2 x (14 + 20) ft",
+       "cost": "$136.00"
+      },
+      {
+       "name": "Joint sand",
+       "how": "280 sq ft / 40 sq ft per bag",
+       "cost": "$210.00"
+      },
+      {
+       "name": "Installation labor",
+       "how": "14 x 20 ft",
+       "cost": "$2,520.00"
+      }
+     ],
+     "markup": "$1,053.20"
+    }
+   }
+  ]
+ },
+ {
+  "title": "Mentions an old slab later",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "Paver patio please",
+    "marks": [
+     {
+      "quote": "Paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for reaching out about your project.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "16x20, there's an old slab there now",
+    "marks": [
+     {
+      "quote": "old slab",
+      "means": "mentions: demolition"
+     },
+     {
+      "quote": "16x20",
+      "means": "length 16 ft, width 20 ft"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "handover",
+    "reply": "Thank you for the details.\n\nThis one needs a person to look at it.\n\nWe'll talk it through with you directly.\n",
+    "why": "the job may include work this tool can't price: 'old slab'",
+    "estimate": null
+   }
+  ]
+ },
+ {
+  "title": "Never gives a size",
+  "ground": "grass",
+  "turns": [
+   {
+    "message": "Price for a paver patio?",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for reaching out about your project.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "Just a normal size paver patio",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "questions",
+    "reply": "Thank you for getting back to us.\n\nTo put together an estimate, we need to know:\n\n- How long should the patio be, in feet?\n- How wide should the patio be, in feet?\n\nOnce we have that, we can work on an estimate for you.\n",
+    "why": null,
+    "estimate": null
+   },
+   {
+    "message": "You know, a regular paver patio",
+    "marks": [
+     {
+      "quote": "paver patio",
+      "means": "mentions: paver patio"
+     }
+    ],
+    "read_by_ai": true,
+    "kind": "handover",
+    "reply": "Thank you for the details.\n\nThis one needs a person to look at it.\n\nWe'll talk it through with you directly.\n",
+    "why": "still unclear after 2 rounds of questions: How long should the patio be, in feet? How wide should the patio be, in feet?",
+    "estimate": null
+   }
+  ]
+ }
+]</script>
+<script>
+"use strict";
+// Plays back conversations recorded from the real code. Nothing is sent anywhere.
+const DECISION = {
+    questions: "No price yet. Something is missing, so it asks.",
+    readback: "No price yet. Something changed, so the homeowner has to confirm it first.",
+    estimate: "Every check passed, so there is a price.",
+    handover: "No price. It stops and hands this to the contractor.",
+};
+const runs = JSON.parse(byId("runs").textContent ?? "[]");
+const picker = byId("picker"), thread = byId("thread"), live = byId("live");
+function byId(id) {
+    const found = document.getElementById(id);
+    if (!found)
+        throw new Error(`missing #${id}`);
+    return found;
+}
+/** Make an element. Text always goes in as text, never as HTML. */
+function el(tag, className = "", ...children) {
+    const e = document.createElement(tag);
+    if (className)
+        e.className = className;
+    e.append(...children);
+    return e;
+}
+function button(label, className, onClick) {
+    const b = el("button", className, label);
+    b.setAttribute("type", "button");
+    b.addEventListener("click", onClick);
+    return b;
+}
+/** The homeowner's message, with the words the reading used highlighted. */
+function highlighted(turn) {
+    const p = el("p", "bubble");
+    const found = turn.marks
+        .map((m) => ({ quote: m.quote, at: turn.message.indexOf(m.quote) }))
+        .filter((m) => m.at >= 0)
+        .sort((a, b) => a.at - b.at);
+    let done = 0;
+    for (const { quote, at } of found) {
+        if (at < done)
+            continue;
+        p.append(turn.message.slice(done, at), el("mark", "", quote));
+        done = at + quote.length;
+    }
+    p.append(turn.message.slice(done));
+    return p;
+}
+function reading(turn) {
+    if (!turn.read_by_ai)
+        return el("p", "", "A plain yes. Code handles it without AI.");
+    const list = el("ul", "read");
+    for (const m of turn.marks)
+        list.append(el("li", "", el("mark", "", m.quote), ` ${m.means}`));
+    return turn.marks.length ? list : el("p", "", "Nothing it could use.");
+}
+function priceTable(price) {
+    const body = el("tbody");
+    const row = (name, how, cost) => body.append(el("tr", "", el("td", "", name, el("small", "", how)), el("td", "cost", cost)));
+    for (const line of price.lines)
+        row(line.name, line.how, line.cost);
+    row("Markup", "Set by the contractor", price.markup);
+    row("Total", "Invented prices", price.total);
+    return el("details", "", el("summary", "", `How code got ${price.total}`), el("ul", "", ...price.sizes.map((s) => el("li", "", s))), el("table", "", body));
+}
+function showTurn(run, n) {
+    const turn = run.turns[n];
+    if (!turn)
+        return;
+    const panel = el("div", "panel", el("h3", "", "What it read"), reading(turn), el("h3", "", "What code decided"), el("p", `decision ${turn.kind}`, DECISION[turn.kind]));
+    if (turn.why)
+        panel.append(el("p", "why", `Reason given: ${turn.why}`));
+    if (turn.estimate)
+        panel.append(priceTable(turn.estimate));
+    const draft = el("div", "draft");
+    const section = el("section", "turn", el("div", "said", el("h3", "", `Homeowner, message ${n + 1}`), highlighted(turn)), panel, draft);
+    thread.append(section);
+    review(draft, turn.reply, () => next(run, n));
+    live.textContent = `Message ${n + 1}. ${DECISION[turn.kind]}`;
+    if (n > 0) {
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        section.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }
+}
+/** The contractor's three choices for a drafted reply. */
+function review(box, text, onApprove) {
+    const approve = (final) => {
+        box.replaceChildren(el("h3", "", "Reply, approved by you"), el("p", "bubble reply", final), el("p", "soft", final === text ? "The real tool saves this as a file. It can't send messages."
+            : "The real tool would save your version. The homeowner's next message was recorded earlier, so it won't react to your edit."));
+        onApprove();
+    };
+    const edit = () => {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.rows = Math.min(16, text.split("\n").length + 2);
+        area.setAttribute("aria-label", "Edit the reply");
+        box.replaceChildren(el("h3", "", "Edit the reply"), area, el("div", "btns", button("Approve my version", "btn main", () => { if (area.value.trim())
+            approve(area.value.trim()); }), button("Cancel", "btn", () => review(box, text, onApprove))));
+        area.focus();
+    };
+    const reject = () => {
+        box.replaceChildren(el("h3", "", "Rejected"), el("p", "", "Nothing was saved. You'd write to the homeowner yourself."), el("div", "btns", button("Go back to the draft", "btn", () => review(box, text, onApprove))));
+    };
+    box.replaceChildren(el("h3", "", "Draft reply, waiting for you"), el("p", "bubble reply", text.trim()), el("div", "btns", button("Approve", "btn main", () => approve(text)), button("Edit", "btn", edit), button("Reject", "btn", reject)));
+}
+function next(run, n) {
+    if (n + 1 < run.turns.length) {
+        showTurn(run, n + 1);
+        return;
+    }
+    thread.append(el("p", "end", "End of this recording. Pick another homeowner above."));
+}
+function start(index) {
+    const run = runs[index];
+    if (!run)
+        return;
+    [...picker.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+    thread.replaceChildren(el("p", "soft", `The contractor already entered: the patio goes on ${run.ground}, and no other work at this address in the past 12 months.`));
+    showTurn(run, 0);
+}
+runs.forEach((run, i) => picker.append(button(run.title, "pick", () => start(i))));
+start(0);
+</script>
+</body>
+</html>

@@ -37,6 +37,26 @@ _PATTERNS = {c: re.compile(rf"\b(?:{p})\b", re.IGNORECASE)
              for c, p in CATEGORIES.items()}
 
 
+# Work a customer can take back in a later message. The rest describes the site
+# (a slope, an old slab, a wall that may hold up ground), so changing the
+# customer's mind doesn't make it go away, and a person has to look.
+DROPPABLE = {"gas", "electrical", "plumbing", "fire_feature", "outdoor_kitchen",
+             "walkway", "driveway"}
+
+
+def hits(message: str) -> list[tuple[str, int, int]]:
+    """Every (category, start, end) the word scan finds."""
+    return [(c, m.start(), m.end()) for c, p in _PATTERNS.items()
+            for m in p.finditer(message)]
+
+
+def not_for(message: str, patterns: dict[str, str]) -> None:
+    for pattern, why in patterns.items():
+        m = re.search(rf"\b(?:{pattern})\b", message, re.IGNORECASE)
+        if m:
+            raise Stop("scope", f"{why} ({m.group(0)!r})")
+
+
 def scan(message: str) -> dict[str, str]:
     """Category -> the first matching word in the message."""
     found = {}
@@ -48,15 +68,12 @@ def scan(message: str) -> dict[str, str]:
 
 
 def check(message: str, work_items: list[dict], supported: str,
-          excluded: list[str], not_for: dict[str, str]) -> list[str]:
+          excluded: list[str], patterns: dict[str, str]) -> list[str]:
     """Return the work left out by the contractor, or raise Stop."""
     unknown = sorted(set(excluded) - set(CATEGORIES))
     if unknown:
         raise Stop("scope", f"unknown work to leave out: {unknown}")
-    for pattern, why in not_for.items():
-        m = re.search(rf"\b(?:{pattern})\b", message, re.IGNORECASE)
-        if m:
-            raise Stop("scope", f"{why} ({m.group(0)!r})")
+    not_for(message, patterns)
     found = scan(message)
     asked_for_supported = False
     for item in work_items:

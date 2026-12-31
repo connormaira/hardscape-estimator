@@ -17,3 +17,12 @@ class NeedsInfo(Stop):
     def __init__(self, questions: list[str]):
         super().__init__("facts", "more information is needed")
         self.questions = questions
+
+
+class Readback(Stop):
+    """Something changed, so the customer must confirm it before any price.
+    `lines` says what we now have."""
+
+    def __init__(self, lines: list[str]):
+        super().__init__("facts", "the customer has to confirm a change")
+        self.lines = lines

@@ -113,6 +113,13 @@ def build(message: str, reading: dict, contractor: dict, profile: dict,
                          "address in the past 12 months, in dollars? Enter 0 for none.")
     if questions:
         raise NeedsInfo(list(dict.fromkeys(questions)))
+    return price(merged, excluded, contractor, profile, prices, today)
+
+
+def price(merged: dict[str, F.Fact], excluded: list[str], contractor: dict,
+          profile: dict, prices: PriceBook, today: date) -> Estimate:
+    """The checks after the facts are settled: ground, limits, settings, prices, license."""
+    job = JOB_TYPES[profile["job_type"]]
     if contractor["ground"] not in GROUND_OK:
         raise Stop("scope", f"ground is {contractor['ground']!r}; "
                             "removing what's there isn't priced yet")

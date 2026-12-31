@@ -4,7 +4,7 @@ Turns a homeowner's message into a line-item hardscaping estimate, or a clear re
 
 A Claude model does two small jobs: it finds facts in the message and words the reply. Plain code checks its work and does all the pricing.
 
-**Tested live:** on December 28, 2026, all 25 live tests passed in one run on Claude Opus 5.6: 20 invented inquiries, three sample messages and two replies. The messages were short and invented, so this doesn't measure accuracy on real customers.
+**Tested live:** on December 28, 2026, all 25 live tests passed in one run on Claude Opus 5.6: 20 invented inquiries, three sample messages and two replies. The messages were short and invented, so this doesn't measure accuracy on real customers. The follow-up conversation below was added later and has not been tested live.
 
 ## What it refuses to do
 
@@ -26,6 +26,23 @@ The model writes an opening and a closing. Code writes everything between them: 
 The contractor then types `approve`, `edit` or `reject`. Approving saves a text file. Nothing here can send a message.
 
 **What it doesn't catch:** odd or wrong statements in the reply's ordinary words, a measurement the customer got wrong, or conditions only a site visit shows. Until the contractor records a site visit, the result is labeled a ballpark.
+
+## The conversation
+
+When something is missing, the tool asks, reads the answer and carries on:
+
+- An answer to a question fills the gap.
+- A changed size, or work the homeowner takes back, is repeated to them. There is no price until they say yes.
+- Work it can't price, such as a fire pit, gets one question: price the patio without it? Walls, slopes and old slabs always go to the contractor.
+- After two rounds of questions, or anything it can't place, the contractor takes over.
+
+The model only reads each message. Code decides what it means, and a plain "yes" or "no" never goes to the model. The contractor approves every reply.
+
+```bash
+PYTHONPATH=src python -m estimator.chat sample/conversation.json
+```
+
+`demo/index.html` plays back four recorded conversations in a browser. The readings behind them were written by hand, and the page says so.
 
 ## Run it
 
@@ -52,7 +69,18 @@ docker run --rm hardscape-estimator python -m pytest -q
 
 ## Tests
 
-`evals/inquiries.jsonl` holds 20 invented inquiries with known outcomes. The offline tests use readings written by hand, so they test the checks and not the model. Set `EST_LIVE=1` to run the paid tests against the real model.
+`evals/inquiries.jsonl` holds 20 invented inquiries with known outcomes. The offline tests use readings written by hand, so they test the checks and not the model. `evals/conversations.jsonl` does the same for 14 conversations. Set `EST_LIVE=1` to run the paid tests against the real model.
+
+## Changing the page
+
+The page is `demo/page.ts`, in plain TypeScript. After a change there or to the rules:
+
+```bash
+PYTHONPATH=src python -m estimator.record
+cd demo && npm install && npm run build
+```
+
+A test fails if the page no longer matches what the code does.
 
 ## Adding a job type
 
