@@ -25,6 +25,10 @@ from .pricebook import PriceBook
 from .read_message import well_formed_turn
 from .stops import NeedsInfo, Readback, Stop
 
+# One phrase can be read as two kinds of work: "gas fire pit" is a fire feature and
+# gas. Dropping the fire pit drops its gas too, but not a gas line asked for apart.
+_PART_OF_OTHER_WORK = {"gas", "electrical", "plumbing"}
+
 MAX_QUESTIONS = 2
 MAX_READBACKS = 2
 MAX_QUOTE_WORDS = 5
@@ -59,6 +63,7 @@ class Item:
     words: str
     message: int
     left_out: bool = False
+    phrase: str = ""        # their exact words, when they name one thing only
 
 
 @dataclass
@@ -199,7 +204,8 @@ class Conversation:
             elif category == self.job.NAME:
                 self.wants_job = True
             else:
-                new.append(Item(category, quote if narrow else category.replace("_", " "), n))
+                new.append(Item(category, quote if narrow else category.replace("_", " "), n,
+                                phrase=quote if narrow else ""))
                 if narrow:
                     spans.append((at, at + len(quote)))
         # The word scan catches work the model overlooked.
@@ -213,14 +219,22 @@ class Conversation:
         if fixed:
             raise Stop("scope", "the job may include work this tool can't price: "
                                 + ", ".join(repr(i.words) for i in fixed))
+        # Asked whether to leave it out, they named it again without dropping it.
+        again = {i.category for i in new} & {i.category for i in self.asked_items}
+        if n and self.turns[-1].kind == "questions" and again:
+            raise Stop("scope", "the customer wants work this tool can't price: "
+                                + ", ".join(i.words for i in new if i.category in again))
         for category in sorted(dropped - set(self.excluded)):
             old = [i for i in self.items if i.category == category and not i.left_out]
             if not old and not any(i.category == category for i in self.items):
                 old = [Item(category, category.replace("_", " "), n)]
                 self.items += old
+            phrases = {(i.message, i.phrase) for i in old if i.phrase}
+            if category not in _PART_OF_OTHER_WORK:
+                old += [i for i in self.items if not i.left_out and i not in old
+                        and i.category in _PART_OF_OTHER_WORK and (i.message, i.phrase) in phrases]
             for item in old:
                 item.left_out = True
-                item.message = n
                 self._change(f"drop:{item.words}")
         wanted = {i.category for i in new}      # a change back to wanting it
         self.items = [i for i in self.items if i.category not in wanted] + new

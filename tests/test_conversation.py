@@ -94,6 +94,41 @@ def test_work_the_model_wrongly_drops_goes_to_a_person(talk, text, quote):
     assert kinds(c)[-1] == "handover"
 
 
+GAS_FIRE_PIT = ("a paver patio 16x20 with a gas fire pit",
+                reading([PATIO, work("fire_feature", "gas fire pit"), work("gas", "gas fire pit")],
+                        ("16", "20", "16x20")))
+
+
+def test_dropping_a_gas_fire_pit_drops_its_gas(talk):
+    """The real model reads "gas fire pit" as a fire feature and as gas."""
+    c = talk(GAS_FIRE_PIT,
+             ("skip the fire pit", reading([work("fire_feature", "skip the fire pit", "drop")])))
+    assert kinds(c) == ["questions", "readback"]
+    assert "Left out: gas fire pit" in c.turns[-1].result.lines
+
+
+def test_dropping_only_the_gas_keeps_the_fire_pit_open(talk):
+    c = talk(GAS_FIRE_PIT, ("skip the gas", reading([work("gas", "skip the gas", "drop")])))
+    assert kinds(c)[-1] == "questions"
+
+
+def test_a_separate_gas_line_stays_open(talk):
+    text = "a paver patio 16x20, a fire pit and a gas line for the grill"
+    c = talk((text, reading([PATIO, work("fire_feature", "fire pit"), work("gas", "gas line")],
+                            ("16", "20", "16x20"))),
+             ("skip the fire pit", reading([work("fire_feature", "skip the fire pit", "drop")])))
+    assert kinds(c)[-1] == "questions"
+    assert "gas line" in c.turns[-1].result.questions[0]
+
+
+def test_insisting_on_work_we_cannot_price_goes_to_a_person(talk):
+    """A reading from the real model. It used to ask the same question again."""
+    c = talk(FIRE, ("No way, the fire pit is the whole point",
+                    reading([work("fire_feature", "fire pit")])))
+    assert kinds(c) == ["questions", "handover"]
+    assert c.turns[-1].result.gate == "scope"
+
+
 def test_two_sizes_in_one_message_are_checked(talk):
     c = talk(("a paver patio 12x12, no 16x20", reading([PATIO], ("16", "20", "16x20"))))
     assert kinds(c) == ["readback"]

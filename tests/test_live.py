@@ -48,3 +48,27 @@ def test_live_conversation(case, job):
     assert [t.kind for t in c.turns] == case["expect"]
     if "total" in case:
         assert str(c.turns[-1].result.total) == case["total"]
+
+
+MESSY = [json.loads(x) for x in
+         (ROOT / "evals/messy_conversations.jsonl").read_text().splitlines()]
+
+
+@pytest.mark.parametrize("case", MESSY, ids=lambda c: c["id"])
+def test_live_messy_conversation(case, job):
+    """Wording the prompt was not written against, so no hand-written readings."""
+    import anthropic
+    client = anthropic.Anthropic()
+    c = Conversation(case["contractor"], job["profile"], job["prices"], TODAY)
+    for text in case["messages"]:
+        reading = None
+        if c.needs_reading(text):
+            reading, usage = read_message.read_turn(text, c.asked, "paver_patio", client)
+            print(f"\nin={usage.input_tokens} out={usage.output_tokens} {text!r} {reading}")
+        t = c.add(text, reading)
+        print(t.kind, getattr(t.result, "total", t.result))
+        if c.closed:
+            break
+    assert [t.kind for t in c.turns] == case["expect"]
+    if "total" in case:
+        assert str(c.turns[-1].result.total) == case["total"]

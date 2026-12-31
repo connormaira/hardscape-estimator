@@ -4,7 +4,9 @@ Turns a homeowner's message into a line-item hardscaping estimate, or a clear re
 
 A Claude model does two small jobs: it finds facts in the message and words the reply. Plain code checks its work and does all the pricing.
 
-**Tested live:** on December 28, 2026, all 25 live tests passed in one run on Claude Opus 5.6: 20 invented inquiries, three sample messages and two replies. The messages were short and invented, so this doesn't measure accuracy on real customers. The follow-up conversation below was added later and has not been tested live.
+**Tested live:** on December 28, 2026, all 25 live tests passed in one run on Claude Opus 5.6: 20 invented inquiries, three sample messages and two replies. The messages were short and invented, so this doesn't measure accuracy on real customers.
+
+The follow-up conversation was tested live on December 30, 2026, with 30 invented conversations. None showed a wrong price. The runs found two bugs, both fixed: it asked again about work the homeowner had already dropped, or had insisted on. One expected result was also corrected to match the hand-over rule. All 30 have now passed, though not in a single run, and some passed before the fixes were made.
 
 ## What it refuses to do
 
@@ -69,7 +71,7 @@ docker run --rm hardscape-estimator python -m pytest -q
 
 ## Tests
 
-`evals/inquiries.jsonl` holds 20 invented inquiries with known outcomes. The offline tests use readings written by hand, so they test the checks and not the model. `evals/conversations.jsonl` does the same for 14 conversations. Set `EST_LIVE=1` to run the paid tests against the real model.
+`evals/inquiries.jsonl` holds 20 invented inquiries with known outcomes. The offline tests use readings written by hand, so they test the checks and not the model. `evals/conversations.jsonl` does the same for 14 conversations. `evals/messy_conversations.jsonl` holds 16 more in rougher wording, for the paid tests only. Set `EST_LIVE=1` to run the paid tests against the real model.
 
 ## Changing the page
 
