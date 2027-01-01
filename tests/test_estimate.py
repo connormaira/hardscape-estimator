@@ -241,9 +241,11 @@ def test_no_patio_request_stops(build, job):
 
 
 def test_no_send_code():
-    """Version 1 has no way to contact anyone."""
-    for path in (ROOT / "src").rglob("*.py"):
+    """The estimator has no way to contact anyone. Only src/web/mail.py can, and
+    test_web.py checks what it sends and when."""
+    for path in [*(ROOT / "src/estimator").rglob("*.py"),
+                 *(p for p in (ROOT / "src/web").rglob("*.py") if p.name != "mail.py")]:
         text = path.read_text()
-        for module in ("smtplib", "socket", "http", "urllib", "requests", "httpx",
+        for module in ("smtplib", "socket", "http", "urllib.request", "requests", "httpx",
                        "twilio", "sendgrid"):
             assert not re.search(rf"^\s*(?:import|from)\s+{module}\b", text, re.M), path

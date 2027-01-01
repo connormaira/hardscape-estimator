@@ -1,0 +1,224 @@
+{
+  "id": "sample-floors",
+  "name": "Sample Floors (invented)",
+  "email": "owner@example.com",
+  "phone": "555-0100",
+  "area": "Sampleton and nearby towns",
+  "reply_promise": "within one business day",
+  "jobs": [
+    "flooring",
+    "walls_closets",
+    "tile",
+    "other"
+  ],
+  "licenses": [],
+  "flooring": {
+    "on": true,
+    "markup_pct": "20",
+    "minimum_charge": "750",
+    "tax_note": "Included.",
+    "waste_pct": "8",
+    "measure_margin_pct": "5",
+    "max_area_sqft": "1500",
+    "prices": [
+      {
+        "item": "vinyl_plank",
+        "description": "Vinyl plank flooring",
+        "unit": "sq ft",
+        "unit_price": "3.00",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "laminate",
+        "description": "Laminate flooring",
+        "unit": "sq ft",
+        "unit_price": "2.50",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "install",
+        "description": "Installation",
+        "unit": "sq ft",
+        "unit_price": "2.50",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "remove_carpet",
+        "description": "Remove and haul away carpet",
+        "unit": "sq ft",
+        "unit_price": "0.75",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "remove_floating",
+        "description": "Remove and haul away old planks",
+        "unit": "sq ft",
+        "unit_price": "1.00",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "shoe_molding",
+        "description": "Shoe molding",
+        "unit": "ft",
+        "unit_price": "2.25",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "doorway",
+        "description": "Doorway trim and transition",
+        "unit": "each",
+        "unit_price": "35.00",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "stair_step",
+        "description": "Stair step",
+        "unit": "each",
+        "unit_price": "75.00",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "appliance",
+        "description": "Move and reset an appliance or toilet",
+        "unit": "each",
+        "unit_price": "60.00",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "furnished_room",
+        "description": "Move furniture",
+        "unit": "each",
+        "unit_price": "50.00",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      },
+      {
+        "item": "flatten",
+        "description": "Flatten the floor, if needed",
+        "unit": "sq ft",
+        "unit_price": "1.25",
+        "source": "Invented sample price",
+        "priced_on": "2026-12-29",
+        "valid_until": "2027-12-31"
+      }
+    ],
+    "finished_jobs": [
+      {
+        "name": "Invented job A",
+        "answers": {
+          "product": "vinyl plank",
+          "current": "carpet",
+          "layers": "no",
+          "bounce": "no",
+          "doorways": 2,
+          "steps": 0,
+          "appliances": 0,
+          "furnished": 1,
+          "built": "2000 or later",
+          "below": "crawlspace",
+          "water": "no",
+          "moving": "no",
+          "started": "no",
+          "materials": "the contractor",
+          "timing": "in 1 to 3 months",
+          "rooms": [
+            {
+              "name": "Living room",
+              "length_ft": 15,
+              "length_in": 0,
+              "width_ft": 20,
+              "width_in": 0
+            }
+          ]
+        },
+        "final_price": "3150"
+      },
+      {
+        "name": "Invented job B",
+        "answers": {
+          "product": "laminate",
+          "current": "carpet",
+          "layers": "no",
+          "bounce": "no",
+          "doorways": 4,
+          "steps": 0,
+          "appliances": 0,
+          "furnished": 1,
+          "built": "2000 or later",
+          "below": "crawlspace",
+          "water": "no",
+          "moving": "no",
+          "started": "no",
+          "materials": "the contractor",
+          "timing": "in 1 to 3 months",
+          "rooms": [
+            {
+              "name": "Bedroom",
+              "length_ft": 12,
+              "length_in": 0,
+              "width_ft": 12,
+              "width_in": 0
+            },
+            {
+              "name": "Hall",
+              "length_ft": 10,
+              "length_in": 0,
+              "width_ft": 4,
+              "width_in": 0
+            }
+          ]
+        },
+        "final_price": "2050"
+      },
+      {
+        "name": "Invented job C",
+        "answers": {
+          "product": "vinyl plank",
+          "current": "vinyl plank or laminate",
+          "layers": "no",
+          "bounce": "no",
+          "doorways": 2,
+          "steps": 0,
+          "appliances": 3,
+          "furnished": 0,
+          "built": "2000 or later",
+          "below": "crawlspace",
+          "water": "no",
+          "moving": "no",
+          "started": "no",
+          "materials": "the contractor",
+          "timing": "in 1 to 3 months",
+          "rooms": [
+            {
+              "name": "Kitchen",
+              "length_ft": 12,
+              "length_in": 0,
+              "width_ft": 16,
+              "width_in": 0
+            }
+          ]
+        },
+        "final_price": "2200"
+      }
+    ]
+  }
+}

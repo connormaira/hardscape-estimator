@@ -1,0 +1,21 @@
+{
+  "id": "sample-remodeling",
+  "name": "Sample Remodeling (invented)",
+  "email": "office@example.com",
+  "phone": "555-0101",
+  "area": "Sampleton",
+  "reply_promise": "within two business days",
+  "jobs": [
+    "bathroom",
+    "shower",
+    "vanity",
+    "kitchen",
+    "tile",
+    "flooring",
+    "walls_closets",
+    "other"
+  ],
+  "licenses": [
+    "gc_residential"
+  ]
+}

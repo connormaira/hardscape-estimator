@@ -46,6 +46,10 @@ PYTHONPATH=src python -m estimator.chat sample/conversation.json
 
 [Try the recorded demo](https://connormaira.github.io/hardscape-demo.html). It plays back four recorded conversations in your browser, from `demo/index.html`. The readings behind them were written by hand, and the page says so.
 
+## On a contractor's website
+
+A small web service puts a request form on any contractor's site, with one settings file per contractor and no AI. Flooring can have a draft price range that only the contractor sees. See [docs/web-service.md](docs/web-service.md).
+
 ## Run it
 
 Needs Python 3.12.
